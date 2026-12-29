@@ -51,3 +51,19 @@ def test_fast_forwarded():
     assert len(gitup.states) == 2
     assert gitup.states[0] == 'fast-forwarding'
     assert gitup.states[1] == 'fast-forwarding'
+
+
+def test_remote_name_with_slash(monkeypatch):
+    """Fetch the full remote name even when the branch also has a slash."""
+    from PyGitUp.gitup import GitUp
+
+    name = 'slash-remote'
+    _, master = init_master(name)
+    master.git.checkout(b='feature/topic')
+    repo = master.clone(join(basepath, name), origin='team/upstream')
+    update_file(master, name)
+    monkeypatch.chdir(repo.working_dir)
+
+    GitUp(testing=True).run()
+
+    assert repo.head.commit == master.head.commit
