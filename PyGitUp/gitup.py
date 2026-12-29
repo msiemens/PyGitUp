@@ -209,16 +209,14 @@ class GitUp:
 
         # branches: all local branches with tracking information
         #: :type: list[git.refs.head.Head]
-        self.branches = [b for b in self.repo.branches if b.tracking_branch()]
-        self._sort_branches()
+        self.branches = [b for b in self.repo.branches if b.name in self.target_map]
 
-        # remotes: all remotes that are associated with local branches
-        #: :type: list[git.refs.remote.RemoteReference]
+        # Both remote and branch names may contain slashes, so the
+        # tracking ref alone doesn't tell us where the remote name ends.
         self.remotes = uniq(
-            # name = '<remote>/<branch>' -> '<remote>'
-            [r.name.split('/', 2)[0]
-             for r in list(self.target_map.values())]
+            branch.config_reader().get('remote') for branch in self.branches
         )
+        self._sort_branches()
 
         # change_count: Number of unstaged changes
         self.change_count = len(
